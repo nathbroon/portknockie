@@ -39,7 +39,8 @@ There are twelve jobs, and you unlock more as your lifetime wages grow. Each job
 
 ## Features
 
-- Landmarks from the real village: Bow Fiddle Rock, Jenny's Well, Green Castle, the harbour and pier, the Victoria Hotel, the Vic, the Seafield Inn, Cruats Farm and the railway viaduct.
+- A street plan based on the real village: Church Street (the main road) becoming Bridge Street and King Edward Terrace, High Street and Pulteney Street either side, Seafield Street running north to Patrol Road above the harbour, Admiralty Street, Station Road, Cliff Terrace, Hill Street and Reidhaven Street, with street names shown on the map.
+- Landmarks in their true places: the harbour and Green Castle to the north-west, Bow Fiddle Rock off the north-east cliffs, the Whale's Mou', Jenny's Well and Preacher's Cave along the shore towards Cullen, the station at the west end, the Kirk and War Memorial on Church Street, the Seafield Inn on Victoria Place, the Victoria Hotel on Victoria Street, the school at the east end, and Fishermen's Hall on Patrol Place.
 - Cosy hand-detailed cottages, each one different, with soft lighting, smoking chimneys and lamplit nights.
 - Seasons, weather, time of day and a day/night light cycle.
 - *The Buckie Squeak* reports on how your shift is going, by Alan Beresford.
