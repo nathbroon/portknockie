@@ -8,6 +8,7 @@
 <meta name="description" content="A cosy 1950s isometric village game set in Portknockie on the Moray Coast. Pick up a job, help the village and earn your wages — in Doric or English.">
 <meta name="theme-color" content="#1f3550">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Portknockie">
 <meta property="og:type" content="website">
@@ -30,13 +31,13 @@
 <style>
 :root{--ink:#24211c;--paper:#f5eedc;--paper2:#ebe1c8;--card:#fbf7ec;--red:#a8322d;--navy:#1f3550;--gold:#d9a634;--green:#3d6a46;--muted:#7a7262;--fs:1}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;overflow:hidden;background:#b8ccd2;font-family:'Lora',Georgia,serif;color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;background:#b8ccd2;font-family:'Lora',Georgia,serif;color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 body.bigtext{--fs:1.18}
 canvas#c{display:block;position:fixed;inset:0}
 button{font-family:inherit;cursor:pointer;color:inherit}
 .hidden{display:none!important}
 /* ---------- HUD */
-#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 8px) calc(env(safe-area-inset-bottom) + 8px) calc(env(safe-area-inset-left) + 8px);display:flex;flex-direction:column}
+#hud{position:fixed;inset:0;pointer-events:none;padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 8px) max(6px,calc(env(safe-area-inset-bottom) - 18px)) calc(env(safe-area-inset-left) + 8px);display:flex;flex-direction:column}
 .pane{background:rgba(251,247,236,.94);border:2px solid var(--ink);border-radius:12px;box-shadow:0 3px 0 rgba(0,0,0,.22);backdrop-filter:blur(4px)}
 #hTop{display:flex;gap:6px;align-items:stretch}
 #hJob{display:flex;align-items:center;gap:7px;padding:4px 9px;min-width:0;flex:1}
@@ -67,8 +68,8 @@ button{font-family:inherit;cursor:pointer;color:inherit}
 #side{display:flex;flex-direction:column;gap:6px;flex:0 0 46px;width:46px}
 #side .btn{width:46px;min-width:46px;height:40px;min-height:40px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 #side .btn.ghost{visibility:hidden;pointer-events:none}
-#toasts{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 70px);display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:5}
-.toast{background:var(--navy);color:#f5eedc;border:2px solid #0e1c2b;border-radius:20px;padding:5px 14px;font-size:calc(14px*var(--fs));max-width:88vw;text-align:center;animation:tin .25s ease-out;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+#toasts{position:fixed;left:var(--tl,0px);right:var(--tr,0px);top:var(--tt,calc(env(safe-area-inset-top) + 70px));display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;z-index:5}
+.toast{max-width:100%;box-sizing:border-box;background:var(--navy);color:#f5eedc;border:2px solid #0e1c2b;border-radius:20px;padding:5px 14px;font-size:calc(14px*var(--fs));text-align:center;animation:tin .25s ease-out;box-shadow:0 3px 8px rgba(0,0,0,.25)}
 .toast.good{background:var(--green)}.toast.bad{background:var(--red)}.toast.ach{background:#6b4c12;border-color:#3a2a08}.toast.card{background:#5a3d6b}
 @keyframes tin{from{transform:translateY(-10px);opacity:0}}
 /* ---------- overlay sheets */
@@ -950,6 +951,10 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='pl
 
 // ============================================================ rendering
 let DPR=1,VW=0,VH=0,Z=1,offX=0,offY=0,BZ=0;
+function placeToasts(){const t=$('toasts'),top=$('hTop'),mmE=$('mm');if(!t||!top)return;const tr=top.getBoundingClientRect();if(!tr.height)return;const st=t.style;
+  if(set().minimap&&mmE&&mmE.offsetParent){const m=mmE.getBoundingClientRect(),room=m.left-12;
+    if(room>=230){st.setProperty('--tt',(tr.bottom+6)+'px');st.setProperty('--tl','8px');st.setProperty('--tr',(innerWidth-m.left+8)+'px');return;}
+    st.setProperty('--tt',(m.bottom+8)+'px');}else st.setProperty('--tt',(tr.bottom+6)+'px');st.setProperty('--tl','8px');st.setProperty('--tr','8px');}
 function resize(){DPR=Math.min(set().quality==='high'?2:1,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR;cv.style.width=VW+'px';cv.style.height=VH+'px';Z=clamp(Math.min(VW,VH)/440,.72,1.5)*zoomMul;}
 addEventListener('resize',resize);
 const HU=34;
@@ -1113,7 +1118,7 @@ function pinAt(x,y){if(!S)return;let hit=null;for(const t of S.targets)if(t.x===
 let SA={top:70,bot:600,k:''};
 function safeArea(w,h){const k=w+'x'+h+':'+set().minimap;if(SA.k!==k||!(SA.n++%30)){const tp=$('hTop'),bt=$('hBottom'),mmE=$('mm');let top=70,bot=h-90;
   if(tp){const r=tp.getBoundingClientRect();if(r.height)top=r.bottom+8;}if(mmE&&set().minimap&&mmE.offsetParent){const r=mmE.getBoundingClientRect();if(r.height)top=Math.max(top,r.bottom+8);}
-  if(bt){const r=bt.getBoundingClientRect();if(r.height)bot=r.top-8;}SA={top,bot:Math.max(bot,top+120),k,n:1};}return SA;}
+  if(bt){const r=bt.getBoundingClientRect();if(r.height)bot=r.top-8;}SA={top,bot:Math.max(bot,top+120),k,n:1};placeToasts();}return SA;}
 function routeTo(x,y){if(!player.wps)player.wps=[];if(S&&!(set().stack&&player.wps.length&&findKey(S.pinKey)))pinAt(x,y);
   if(set().stack&&player.wps.length){const last=player.wps[player.wps.length-1];if(player.wps.length>=8){toast('Route is full: 8 stops at most');return;}
     const p=pathTo(last.x,last.y,x,y,player.mode);if(!p.length)return;player.path.push(...p);const e=p[p.length-1];player.wps.push({x:e[0],y:e[1]});tapMark={x:e[0],y:e[1],t:0};sfx.swish();updRouteBtn();return;}
